@@ -68,6 +68,35 @@ it('switches to a tournament with levels and a clock', () => {
   expect(button('Back to the clock')).toBeTruthy();
 });
 
+it('keeps what a chip is worth when someone joins late', () => {
+  const small = '#g=cash&p=5&b=4000&m=USD&c=white-50_red-50_green-50_black-50';
+  const worths = () => [...document.querySelectorAll('.pile-worth')].map((w) => w.textContent);
+  open(small.replace('p=5', 'p=6'));
+  expect(worths()[0]).toBe('25¢');
+  open(small);
+  const before = worths();
+  expect(before[0]).toBe('10¢');
+  button('5 players').click();
+  button('6').click();
+  expect(worths()).toEqual(before);
+  expect(text('.note')).not.toContain('deal again');
+  open();
+  expect(worths()).toEqual(before);
+});
+
+it('says to deal again when the chips cannot keep their values', () => {
+  open('#g=cash&p=6&b=2000&m=USD&c=white-50_red-50_green-50_black-50');
+  const first = text('.pile-worth');
+  button('6 players').click();
+  button('12').click();
+  expect(text('.pile-worth')).not.toBe(first);
+  expect(text('.note')).toMatch(/^Chip values changed\. Collect and deal again\./);
+  expect(text('[role="status"]')).toMatch(/^Chip values changed/);
+  button('$20 each').click();
+  button('$50').click();
+  expect(text('.note')).not.toContain('deal again');
+});
+
 it('edits the case, and calls an edited case by its size', () => {
   button('500 chips').click();
   type('[aria-label="White: how many"]', '200');

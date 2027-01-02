@@ -13,9 +13,15 @@ import { currentClock, watchClock } from './ticker';
 /** With fewer big blinds than this, people are all in after a few hands. */
 const SHORT_STACK = 30;
 
+const DEAL_AGAIN = 'Chip values changed. Collect and deal again.';
+
 const name = (color: string) => PAINTS[color].name;
 const list = (words: string[]) =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+
+/** True when a color counts for something else than it did. */
+const repriced = (before: Plan, after: Plan) =>
+  after.piles.some((p) => before.piles.some((b) => b.color === p.color && b.worth !== p.worth));
 
 export function mountApp(root: HTMLElement, initial: State): void {
   let state = initial;
@@ -23,13 +29,16 @@ export function mountApp(root: HTMLElement, initial: State): void {
   const shown = new Map<string, number>();
 
   const change = (patch: Partial<State>): void => {
-    state = { ...state, ...patch };
+    // someone joining or leaving should not change what the chips already out are worth
+    const before = Object.keys(patch).join() === 'players' ? answer : null;
+    const keep = before?.exact && state.game === 'cash' ? { smallBlind: before.plan.small } : {};
+    state = { ...state, ...keep, ...patch };
     saveState(state);
     // the link in the address bar is out of date now, and a reload would bring it back
     if (carriesTable(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search);
     }
-    update();
+    update(before?.plan);
   };
 
   // The sentence. Its buttons stay put so focus returns to them when a sheet closes.
@@ -295,9 +304,10 @@ export function mountApp(root: HTMLElement, initial: State): void {
     table.replaceChildren(...parts);
   }
 
-  function explain(a: Answer): string {
+  function explain(a: Answer, before?: Plan): string {
     const { plan } = a;
     const out: string[] = [];
+    if (before && repriced(before, plan)) out.push(DEAL_AGAIN);
     if (!a.exact) {
       const want = money(state.buyIn, state.currency);
       const got = money(plan.stack, state.currency);
@@ -333,7 +343,7 @@ export function mountApp(root: HTMLElement, initial: State): void {
     return out.join(' ');
   }
 
-  function update(): void {
+  function update(before?: Plan): void {
     drawSentence();
     answer = solve({ ...state, minUnit: CURRENCIES[state.currency].coin });
     felt.classList.toggle('empty', !answer);
@@ -352,10 +362,11 @@ export function mountApp(root: HTMLElement, initial: State): void {
     drawBlinds(answer);
     drawSpare(plan);
     drawTable(plan);
-    note.textContent = explain(answer);
+    note.textContent = explain(answer, before);
     note.hidden = note.textContent === '';
     const say = (n: number) => amount(n, state.game, state.currency);
-    news.textContent = `Each player gets ${say(plan.stack)}: ${list(plan.piles.map((p) => `${p.each} ${name(p.color).toLowerCase()}`))}. Blinds ${say(plan.small)} and ${say(plan.big)}.`;
+    const first = before && repriced(before, plan) ? `${DEAL_AGAIN} ` : '';
+    news.textContent = `${first}Each player gets ${say(plan.stack)}: ${list(plan.piles.map((p) => `${p.each} ${name(p.color).toLowerCase()}`))}. Blinds ${say(plan.small)} and ${say(plan.big)}.`;
   }
 
   update();

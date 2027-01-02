@@ -158,12 +158,15 @@ export function solve(setup: Setup): Answer | null {
   }
 
   const ranked = bestPerBlind(exact).sort((a, b) => a.cost - b.cost);
+  const asked = cash ? ranked.find((c) => c.values[0] === setup.smallBlind) : undefined;
   const offered = ranked
     .filter((c, i) => {
       const depth = c.deal.stack / (c.values[0] * 2);
       return i === 0 || (cash && depth >= DEPTH_RANGE[0] && depth <= DEPTH_RANGE[1]);
     })
     .slice(0, 3);
+  // chips may already be out at these blinds, so they stay on offer while they can be dealt
+  if (asked && !offered.includes(asked)) offered.splice(2, 1, asked);
   const choices = offered.sort((a, b) => a.values[0] - b.values[0]).map((c) => toPlan(setup, c));
   const picked = choices.find((p) => p.small === setup.smallBlind);
   return {

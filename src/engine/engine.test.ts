@@ -84,6 +84,15 @@ describe('cash games', () => {
     expect(solve(table({ smallBlind: 3 }))!.plan.small).toBe(10);
   });
 
+  it('goes on offering blinds already in play when players leave', () => {
+    const { chips } = PRESETS.find((p) => p.id === '200')!;
+    const { small } = solve(table({ chips, players: 11, buyIn: 500 }))!.plan;
+    const a = solve(table({ chips, players: 5, buyIn: 500, smallBlind: small }))!;
+    expect(a.plan.small).toBe(small);
+    expect(a.choices).toHaveLength(3);
+    expect(solve(table({ chips, players: 5, buyIn: 500 }))!.plan.small).not.toBe(small);
+  });
+
   it('counts only buy-ins the case can really hand out', () => {
     const { plan } = solve(table())!;
     const bank = plan.piles.reduce((n, p) => n + p.left * p.worth, 0);
