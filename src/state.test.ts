@@ -56,13 +56,14 @@ describe('money', () => {
     expect(['25', '$25', '7.50', '7,50', '1,000', ' 20 '].map(parseMoney)).toEqual([
       2500, 2500, 750, 750, 100000, 2000,
     ]);
-    expect(['', 'abc', '0', '-', '999999999'].map(parseMoney)).toEqual([
-      null,
-      null,
-      null,
-      null,
-      null,
-    ]);
+    expect(['', 'abc', '0', '-', '.'].map(parseMoney)).toEqual([null, null, null, null, null]);
+  });
+
+  it('reads thousands the way each country writes them', () => {
+    expect(
+      ['1.000', '10.000', '1,234.50', '1.234,50', '1.000.000', '1,00,000'].map(parseMoney),
+    ).toEqual([100000, 1000000, 123450, 123450, 100000000, 10000000]);
+    expect(['R$ 1.000,5', 'Rs. 50', '5.', '.50'].map(parseMoney)).toEqual([100050, 5000, 500, 50]);
   });
 
   it('guesses the currency from the region, not the language', () => {

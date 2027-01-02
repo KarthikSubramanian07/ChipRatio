@@ -45,7 +45,10 @@ it('takes any buy-in and refuses nonsense', () => {
   const form = document.querySelector('form')!;
   type('#buy-in', 'lots');
   form.dispatchEvent(new Event('submit', { cancelable: true }));
-  expect(text('.error')).not.toBe('');
+  expect(text('.error')).toBe('Type an amount, like 25.');
+  type('#buy-in', '100,001');
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+  expect(text('.error')).toBe('That is too much. The most is $100,000.');
   type('#buy-in', '35');
   form.dispatchEvent(new Event('submit', { cancelable: true }));
   expect(text('.headline')).toContain('$35');

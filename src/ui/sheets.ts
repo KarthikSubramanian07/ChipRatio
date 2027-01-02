@@ -1,6 +1,6 @@
 import { MAX_PLAYERS, MIN_PLAYERS, type Chip, type Plan } from '../engine';
 import { presetFor, PRESETS } from '../cases';
-import { CURRENCIES, money, parseMoney } from '../money';
+import { CURRENCIES, MAX_BUY_IN, money, parseMoney } from '../money';
 import { PAINTS } from '../palette';
 import { HOURS, MAX_COUNT, MAX_MARK, type State } from '../state';
 import { dot } from './chips';
@@ -116,8 +116,11 @@ export function pickBuyIn(s: State, change: Change): void {
           onsubmit: (e) => {
             e.preventDefault();
             const buyIn = parseMoney(input.value);
-            if (buyIn === null) {
-              error.textContent = 'Type an amount, like 25.';
+            if (buyIn === null || buyIn > MAX_BUY_IN) {
+              error.textContent =
+                buyIn === null
+                  ? 'Type an amount, like 25.'
+                  : `That is too much. The most is ${money(MAX_BUY_IN, code)}.`;
               input.focus();
               return;
             }

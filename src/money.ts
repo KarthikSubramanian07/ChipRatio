@@ -35,14 +35,18 @@ export function amount(value: number, game: Game, code: string): string {
   return game === 'cash' ? money(value, code) : number.format(value);
 }
 
-/** Cents from what a person typed, or null when it is not an amount. */
+/**
+ * Cents from what a person typed, or null when it is not an amount. Both 1,000.50 and
+ * 1.000,50 work: the last separator is a decimal point only before one or two digits.
+ */
 export function parseMoney(text: string): number | null {
   const clean = text
+    .replace(/[.,](?!\d)/g, '')
     .replace(/[^\d.,]/g, '')
-    .replace(/,(?=\d{3}(\D|$))/g, '')
+    .replace(/[.,](?=.*[.,]|\d{3})/g, '')
     .replace(',', '.');
   const value = Math.round(Number.parseFloat(clean) * 100);
-  return Number.isFinite(value) && value > 0 && value <= MAX_BUY_IN ? value : null;
+  return value > 0 ? value : null;
 }
 
 const EURO_REGIONS = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
