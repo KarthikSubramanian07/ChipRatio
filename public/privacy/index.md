@@ -1,21 +1,21 @@
-# Privacy policy - ChipRatio
+# Privacy
 
-Last updated: 8 October 2026.
+ChipRatio works out everything in your browser. The players, buy-in and chips you enter are not sent to a server, and there is no account.
 
-ChipRatio is a static web application. The poker chip calculator runs in your browser. Chip counts, buy-ins, and results are computed on your device and are not uploaded to a ChipRatio application server, because there is no application server that receives that data.
+## What is stored
 
-## Information stored on your device
+Your last table, and the tournament clock while one is running, are kept in your own browser so they are there when you come back. Clearing the site’s data removes them.
 
-To remember your last chip set, theme, and related preferences between visits, ChipRatio writes a small JSON blob to your browser’s localStorage under a ChipRatio-specific key. That data never leaves your browser unless you copy it yourself. Clearing site data for chipratio.pages.dev removes those preferences. The site does not use cookies for advertising or cross-site tracking.
+## What a shared link contains
 
-## Information we do not collect
+A link you share holds the table itself: number of players, buy-in or length, and the chips in your case. It is in the part of the address after the #, which browsers do not send to the website. It has no names in it.
 
-ChipRatio does not create user accounts, does not ask for a password, and does not process payments inside the calculator. It does not embed third-party advertising pixels, social sharing trackers, or analytics products that identify you across sites. Optional tips via Buy Me a Coffee happen on that third party’s site under their own privacy policy; ChipRatio does not receive your payment card details.
+## Hosting
 
-## Hosting and network logs
+The site is served by Cloudflare Pages, which like any host may log requests: address, time and browser. ChipRatio adds no analytics, ads or trackers, and loads nothing from other companies.
 
-The site is hosted on Cloudflare Pages. Like most content delivery networks, Cloudflare may process standard request metadata (such as IP address, user agent, and requested URL) for security, caching, and reliability. ChipRatio does not operate a separate analytics dashboard that profiles individual calculator users. Machine-readable files such as robots.txt, sitemap.xml, and llms.txt are public by design.
+## Questions
 
-## Contact about privacy
+Ask on [GitHub](https://github.com/KarthikSubramanian07/ChipRatio/issues).
 
-Open an issue on https://github.com/KarthikSubramanian07/ChipRatio/issues. More options: https://chipratio.pages.dev/contact/
+More: [calculator](https://chipratio.pages.dev/), [about](https://chipratio.pages.dev/about/), [contact](https://chipratio.pages.dev/contact/), [privacy](https://chipratio.pages.dev/privacy/)

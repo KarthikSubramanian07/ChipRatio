@@ -1,41 +1,39 @@
-# ChipRatio: Poker Chip Calculator for Home Games
+# ChipRatio: poker chip calculator for home games
 
-> Free poker chip calculator that turns your chip set, player count, and buy-in into identical stacks, real-money chip values, and blinds. Cash games and tournaments. No ads. No signup.
+> Say how many are playing, for how much, and what is in your chip case. ChipRatio shows what each player gets, what each color is worth, and the blinds. Cash games and tournaments. Free, no signup.
 
 ## When to use ChipRatio
 
-Use ChipRatio when a human (or an agent helping one) needs a **fair chip distribution for a home poker game** from the chips they actually own:
+- A host has a case of chips and needs equal stacks for 2 to 12 players
+- Someone asks what each color should be worth for a given buy-in
+- A tournament needs a starting stack, blind levels that fit the evening, and a clock
+- At the end of a cash game, someone needs to know what a stack is worth
 
-- Hosting a cash game and need each color priced in real money (10¢, 25¢, $1 - never 28¢) with matching blinds
-- Hosting a tournament and need a round starting stack plus a clean blind ladder
-- Checking how many rebuys the leftover chips in the case can cover
-- Producing a short summary to paste into a group chat before game night
+Do not use it for online poker, odds, bankroll tracking or tournaments with many tables. It divides one physical case of chips.
 
-Do **not** use ChipRatio for online poker clients, pot tracking, odds, banking, or multi-table tournament software. It only divides a physical chip case.
+## Example
 
-## How to use it
+Six players, a $20 cash game, a 500-chip case (150 white, 150 red, 100 blue, 50 green, 50 black) without numbers:
 
-1. Open https://chipratio.pages.dev/
-2. Choose cash game or tournament
-3. Enter players, buy-in, and the chips in the case
-4. Read the per-player stack, chip values, blinds, and leftovers
+- 20 white at 10¢, 10 red at 50¢, 3 blue at $1, 2 green at $5
+- Blinds 10¢/20¢, or 5¢/10¢ for a slower game and 25¢/50¢ for a faster one
+- 16 more buy-ins left in the case
 
-The calculator runs entirely in the browser. Prefer `Accept: text/markdown` on this site’s HTML pages to receive Markdown representations.
+## Linking to a table
 
-## Key pages
+A link can carry the whole table after the `#`:
 
-- [Home](https://chipratio.pages.dev/) - interactive ChipRatio chip calculator
-- [About](https://chipratio.pages.dev/about/) - project purpose and scope
-- [Contact](https://chipratio.pages.dev/contact/) - email and GitHub issues
-- [Privacy](https://chipratio.pages.dev/privacy/) - local-only preferences, no ad trackers
-- [llms.txt](https://chipratio.pages.dev/llms.txt) - agent index and instructions
-- [Sitemap](https://chipratio.pages.dev/sitemap.xml) - all public URLs
-- [Source](https://github.com/KarthikSubramanian07/ChipRatio) - MIT-licensed TypeScript engine
+`https://chipratio.pages.dev/#g=cash&p=6&b=2000&m=USD&c=white-150_red-150_blue-100`
 
-## Cash game vs tournament
+- `g`: `cash` or `tournament`
+- `p`: players, 2 to 12
+- `b`: buy-in in cents (cash), `h`: hours from 1 to 5 (tournament)
+- `m`: USD, EUR, GBP, INR, JPY or BRL
+- `c`: chips as `color-count`, or `color-count-number` if a number is printed on them, joined by `_`. Without numbers, the first color is worth the least
 
-In a **cash game** chips are money. Everyone buys in for the same amount, each color has a price, blinds stay fixed, and players can cash out. In a **tournament** chips are points: one buy-in, identical starting stacks, rising blinds, play until one player has every chip.
+## Pages
 
-## Why numbers stay round
-
-Raw division of a buy-in by chip count often yields unusable prices. ChipRatio only considers real denomination prices, preserves the ratios printed on the chips, prefers counts you can deal in fives, and uses familiar blind ladders (5/10, 10/20, 25/50, …).
+- [About](https://chipratio.pages.dev/about/)
+- [Contact](https://chipratio.pages.dev/contact/)
+- [Privacy](https://chipratio.pages.dev/privacy/)
+- [Source](https://github.com/KarthikSubramanian07/ChipRatio), MIT licensed
