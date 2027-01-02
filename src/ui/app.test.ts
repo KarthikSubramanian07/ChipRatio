@@ -2,23 +2,11 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { loadState } from '../state';
 import { mountApp } from './app';
+import { button, fakeDialogs, text } from './testing';
 
-// jsdom has no dialogs; these two lines are all the app needs of them
-HTMLDialogElement.prototype.showModal = function () {
-  this.open = true;
-};
-HTMLDialogElement.prototype.close = function () {
-  if (!this.open) return;
-  this.open = false;
-  this.dispatchEvent(new Event('close'));
-};
+fakeDialogs();
 
 const root = document.createElement('div');
-const text = (selector: string) => document.querySelector(selector)?.textContent ?? '';
-const button = (label: string) =>
-  [...document.querySelectorAll('button')].find(
-    (b) => b.textContent === label || b.getAttribute('aria-label') === label,
-  )!;
 const type = (selector: string, value: string) => {
   const input = document.querySelector<HTMLInputElement>(selector)!;
   input.value = value;

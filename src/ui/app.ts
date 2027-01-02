@@ -5,9 +5,10 @@ import { amount, money } from '../money';
 import { PAINTS } from '../palette';
 import { encode, minUnit, saveState, type State } from '../state';
 import { chipThickness, dot, pileSvg } from './chips';
-import { openClock, savedClock } from './clockView';
+import { openClock } from './clockView';
 import { h, hours, people } from './dom';
 import { countStack, editCase, pickBuyIn, pickGame, pickHours, pickPlayers } from './sheets';
+import { currentClock, watchClock } from './ticker';
 
 const name = (color: string) => PAINTS[color].name;
 const list = (words: string[]) =>
@@ -51,14 +52,23 @@ export function mountApp(root: HTMLElement, initial: State): void {
     { type: 'button', class: 'pill ink', onclick: share },
     'Send to the group',
   );
-  const second = h('button', { type: 'button', class: 'pill', onclick: openSecond });
+  const count = h(
+    'button',
+    { type: 'button', class: 'pill', onclick: () => answer && countStack(state, answer.plan) },
+    'Count a stack',
+  );
+  const clock = h('button', {
+    type: 'button',
+    class: 'pill',
+    onclick: () => openClock(answer && answer.plan),
+  });
   const table = h('div', { class: 'table' });
   const moreLabel = h('span');
   const more = h('details', { class: 'more' }, h('summary', {}, moreLabel), table);
   const result = h(
     'div',
     { class: 'result' },
-    h('div', { class: 'facts' }, blinds, spare, h('div', { class: 'actions' }, send, second)),
+    h('div', { class: 'facts' }, blinds, spare, h('div', { class: 'actions' }, send, count, clock)),
     more,
   );
   root.replaceChildren(sentence, felt, note, result, news);
@@ -84,18 +94,16 @@ export function mountApp(root: HTMLElement, initial: State): void {
     setTimeout(() => (send.textContent = 'Send to the group'), 1800);
   }
 
-  function openSecond(): void {
-    if (!answer) return;
-    if (state.game === 'cash') countStack(state, answer.plan);
-    else openClock(answer.plan, encode(state), () => drawActions(answer!.plan));
-  }
-
-  function drawActions(plan: Plan): void {
-    if (state.game === 'cash') second.textContent = 'Count a stack';
-    else
-      second.textContent = savedClock(plan, encode(state))
-        ? 'Back to the clock'
-        : 'Start the clock';
+  /** A clock under way can be reached from any table, even one that cannot be dealt. */
+  function drawActions(): void {
+    const running = currentClock() !== null;
+    const cash = state.game === 'cash';
+    for (const part of [blinds, spare, send, more]) part.hidden = !answer;
+    count.hidden = !answer || !cash;
+    clock.textContent = running ? 'Back to the clock' : 'Start the clock';
+    if (cash && !running && document.activeElement === clock) count.focus();
+    clock.hidden = !running && (cash || !answer);
+    result.hidden = !answer && !running;
   }
 
   function drawSentence(): void {
@@ -314,7 +322,7 @@ export function mountApp(root: HTMLElement, initial: State): void {
     drawSentence();
     answer = solve({ ...state, minUnit: minUnit(state.currency) });
     felt.classList.toggle('empty', !answer);
-    result.hidden = !answer;
+    drawActions();
     if (!answer) {
       headline.textContent = 'Not enough chips to deal';
       piles.replaceChildren();
@@ -328,7 +336,6 @@ export function mountApp(root: HTMLElement, initial: State): void {
     drawPiles(plan);
     drawBlinds(answer);
     drawSpare(plan);
-    drawActions(plan);
     drawTable(plan);
     note.textContent = explain(answer);
     note.hidden = note.textContent === '';
@@ -337,4 +344,5 @@ export function mountApp(root: HTMLElement, initial: State): void {
   }
 
   update();
+  watchClock(drawActions);
 }
