@@ -140,6 +140,16 @@ it('says when a printed number is not the price', () => {
   expect(text('.note')).toMatch(/a chip that says 1 counts as 10¢/);
 });
 
+it('tells the styles how long the amounts are, so that long ones shrink', () => {
+  open('#g=cash&p=2&b=10000000&m=BRL&c=white-500_red-500_blue-500_green-500_black-500');
+  const length = (selector: string) =>
+    document.querySelector<HTMLElement>(selector)!.style.getPropertyValue('--length');
+  expect(text('.headline strong')).toBe('R$100,000');
+  expect(length('.headline strong')).toBe('9');
+  expect(text('.pile:last-child .pile-worth')).toBe('R$20,000');
+  expect(length('.piles')).toBe('8');
+});
+
 it('deals reais in coins, so a small buy-in still lasts', () => {
   open('#g=cash&p=6&b=2000&m=BRL');
   expect(text('.blinds [aria-pressed="true"]')).toContain('R$0.25 / R$0.50');

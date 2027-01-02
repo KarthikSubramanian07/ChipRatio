@@ -140,12 +140,14 @@ export function mountApp(root: HTMLElement, initial: State): void {
   function drawPiles(plan: Plan): void {
     const say = (n: number) => amount(n, state.game, state.currency);
     const thick = chipThickness(Math.max(...plan.piles.map((p) => p.each)));
-    headline.replaceChildren(
-      'Each player gets ',
-      h('strong', {}, say(plan.stack)),
-      ` in ${plan.chipsEach} chips`,
-    );
+    const stack = h('strong', {}, say(plan.stack));
+    stack.style.setProperty('--length', String(say(plan.stack).length));
+    headline.replaceChildren('Each player gets ', stack, ` in ${plan.chipsEach} chips`);
     piles.style.setProperty('--piles', String(plan.piles.length));
+    piles.style.setProperty(
+      '--length',
+      String(Math.max(...plan.piles.map((p) => say(p.worth).length))),
+    );
     piles.replaceChildren(
       ...plan.piles.map((p) => {
         const before = shown.get(p.color) ?? 0;
