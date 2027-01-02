@@ -108,6 +108,33 @@ it('edits the case, and calls an edited case by its size', () => {
   expect(button('Add Black')).toBeTruthy();
 });
 
+it('keeps the keyboard where it was while the case is edited', () => {
+  const press = (label: string) => {
+    button(label).focus();
+    button(label).click();
+    const now = document.activeElement!;
+    return now.getAttribute('aria-label') ?? now.textContent;
+  };
+  button('500 chips').click();
+  expect(press('300')).toBe('300');
+  expect(press('Make Red worth less')).toBe('Make Red worth less');
+  expect(press('Make Red worth less')).toBe('Make Red worth less'); // already at the top
+  expect(press('Remove White')).toBe('Remove Green');
+  expect(press('Remove Black')).toBe('Remove Green');
+  expect(press('Remove Green')).toBe('Add Green'); // the last color has to stay
+  for (let i = 0; i < 9; i++) {
+    const swatch = document.querySelector<HTMLElement>('.swatch')!;
+    swatch.focus();
+    swatch.click();
+    expect(document.activeElement).not.toBe(document.body);
+  }
+  expect(document.activeElement).toBe(button('Remove Gray'));
+  while (!document.querySelector<HTMLButtonElement>('.remove')!.disabled) {
+    document.querySelector<HTMLElement>('.remove')!.click();
+  }
+  expect(document.activeElement).not.toBe(document.body);
+});
+
 it('says when a printed number is not the price', () => {
   open('#g=cash&p=6&b=2000&c=white-150-1_red-150-5_blue-100-25_green-50-100');
   expect(text('.note')).toMatch(/a chip that says 1 counts as 10¢/);

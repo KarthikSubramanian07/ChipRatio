@@ -149,9 +149,15 @@ export function editCase(s: State, change: Change): void {
       const hint = h('p', { class: 'aside' });
       const USUAL = [1, 5, 25, 100, 500, 1000, 5000, 10000, 25000, 100000];
 
-      const commit = (redraw: boolean): void => {
-        change({ chips: chips.map((c) => ({ ...c })), smallBlind: null });
-        if (redraw) draw();
+      const save = (): void => change({ chips: chips.map((c) => ({ ...c })), smallBlind: null });
+      /** Redrawing replaces the button just used, so focus goes to the first of these left. */
+      const redraw = (...focus: [within: HTMLElement, selector: string][]): void => {
+        save();
+        draw();
+        for (const [within, selector] of focus) {
+          const target = within.querySelector<HTMLElement>(`${selector}:not(:disabled)`);
+          if (target) return target.focus();
+        }
       };
       const numberField = (
         chip: Chip,
@@ -171,7 +177,7 @@ export function editCase(s: State, change: Change): void {
             input.setAttribute('aria-invalid', String(!ok));
             if (!ok) return;
             chip[key] = n;
-            commit(false);
+            save();
             drawSizes();
           },
           onfocus: () => input.select(),
@@ -190,7 +196,7 @@ export function editCase(s: State, change: Change): void {
                 ...c,
                 mark: numbered ? USUAL[i] : null,
               }));
-              commit(true);
+              redraw([sizes, '[aria-pressed="true"]']);
             },
             'grid',
           ),
@@ -218,11 +224,13 @@ export function editCase(s: State, change: Change): void {
                     {
                       type: 'button',
                       class: 'icon',
-                      disabled: i === 0,
+                      // not disabled, so the button keeps focus when its color reaches the top
+                      'aria-disabled': String(i === 0),
                       'aria-label': `Make ${name} worth less`,
                       onclick: () => {
+                        if (i === 0) return;
                         [chips[i - 1], chips[i]] = [chips[i], chips[i - 1]];
-                        commit(true);
+                        redraw([rows, `[aria-label="Make ${name} worth less"]`]);
                       },
                     },
                     '↑',
@@ -231,12 +239,16 @@ export function editCase(s: State, change: Change): void {
                 'button',
                 {
                   type: 'button',
-                  class: 'icon',
+                  class: 'icon remove',
                   disabled: chips.length === 1,
                   'aria-label': `Remove ${name}`,
                   onclick: () => {
                     chips = chips.filter((c) => c !== chip);
-                    commit(true);
+                    redraw(
+                      [rows, `li:nth-child(${i + 1}) .remove`],
+                      [rows, 'li:last-child .remove'],
+                      [add, `[aria-label="Add ${name}"]`],
+                    );
                   },
                 },
                 '×',
@@ -251,7 +263,7 @@ export function editCase(s: State, change: Change): void {
         const missing = Object.keys(PAINTS).filter((c) => !chips.some((x) => x.color === c));
         add.replaceChildren(
           ...(missing.length ? [h('span', {}, 'Add')] : []),
-          ...missing.map((color) =>
+          ...missing.map((color, i) =>
             h(
               'button',
               {
@@ -260,7 +272,11 @@ export function editCase(s: State, change: Change): void {
                 'aria-label': `Add ${PAINTS[color].name}`,
                 onclick: () => {
                   chips.push({ color, count: 50, mark: numbered ? USUAL[chips.length] : null });
-                  commit(true);
+                  redraw(
+                    [add, `.swatch:nth-of-type(${i + 1})`],
+                    [add, '.swatch:last-child'],
+                    [rows, 'li:last-child .remove'],
+                  );
                 },
               },
               dot(color),
@@ -276,7 +292,7 @@ export function editCase(s: State, change: Change): void {
         onchange: () => {
           numbered = toggle.checked;
           chips = chips.map((c, i) => ({ ...c, mark: numbered ? USUAL[i] : null }));
-          commit(true);
+          redraw();
         },
       });
       return [
