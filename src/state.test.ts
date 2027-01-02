@@ -49,6 +49,7 @@ describe('money', () => {
     ]);
     expect(money(20, 'GBP')).toBe('20p');
     expect(money(50000, 'INR')).toBe('₹500');
+    expect(money(50, 'BRL')).toBe('R$0.50');
     expect(amount(1500, 'tournament', 'USD')).toBe('1,500');
   });
 

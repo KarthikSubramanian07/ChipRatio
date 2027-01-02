@@ -84,6 +84,21 @@ it('says when a printed number is not the price', () => {
   expect(text('.note')).toMatch(/a chip that says 1 counts as 10¢/);
 });
 
+it('deals reais in coins, so a small buy-in still lasts', () => {
+  open('#g=cash&p=6&b=2000&m=BRL');
+  expect(text('.blinds [aria-pressed="true"]')).toContain('R$0.25 / R$0.50');
+  expect(text('.note')).not.toContain('short');
+});
+
+it('warns about a stack that will not last', () => {
+  open('#g=cash&p=6&b=1000&m=BRL');
+  expect(text('.note')).toContain('quick game. Raise the buy-in or use more chips');
+  open('#g=cash&p=6&b=500&m=USD&s=10');
+  expect(text('.note')).toContain('quick game. Pick smaller blinds');
+  open('#g=cash&p=6&b=2000&m=USD');
+  expect(text('.note')).not.toContain('quick game');
+});
+
 it('explains a case that is too small', () => {
   open('#g=cash&p=12&c=white-5');
   expect(text('.headline')).toBe('Not enough chips to deal');

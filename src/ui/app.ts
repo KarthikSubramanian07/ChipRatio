@@ -1,14 +1,17 @@
 import { solve, type Answer, type Plan } from '../engine';
 import { presetFor } from '../cases';
 import { groupMessage } from '../message';
-import { amount, money } from '../money';
+import { amount, CURRENCIES, money } from '../money';
 import { PAINTS } from '../palette';
-import { carriesTable, encode, minUnit, saveState, type State } from '../state';
+import { carriesTable, encode, saveState, type State } from '../state';
 import { chipThickness, dot, pileSvg } from './chips';
 import { openClock } from './clockView';
 import { h, hours, people } from './dom';
 import { countStack, editCase, pickBuyIn, pickGame, pickHours, pickPlayers } from './sheets';
 import { currentClock, watchClock } from './ticker';
+
+/** With fewer big blinds than this, people are all in after a few hands. */
+const SHORT_STACK = 30;
 
 const name = (color: string) => PAINTS[color].name;
 const list = (words: string[]) =>
@@ -305,6 +308,14 @@ export function mountApp(root: HTMLElement, initial: State): void {
           : 'Add chips or change the buy-in.',
       );
     }
+    if (a.exact && state.game === 'cash' && plan.stack < plan.big * SHORT_STACK) {
+      out.push(
+        'These stacks are short, so it will be a quick game.',
+        plan.small > a.choices[0].small
+          ? 'Pick smaller blinds for a longer one.'
+          : 'Raise the buy-in or use more chips for a longer one.',
+      );
+    }
     const odd = plan.piles.find(
       (p) =>
         p.mark !== null && state.game === 'cash' && p.worth !== p.mark && p.worth !== p.mark * 100,
@@ -324,7 +335,7 @@ export function mountApp(root: HTMLElement, initial: State): void {
 
   function update(): void {
     drawSentence();
-    answer = solve({ ...state, minUnit: minUnit(state.currency) });
+    answer = solve({ ...state, minUnit: CURRENCIES[state.currency].coin });
     felt.classList.toggle('empty', !answer);
     drawActions();
     if (!answer) {

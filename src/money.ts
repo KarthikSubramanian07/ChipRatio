@@ -2,8 +2,10 @@ import type { Game } from './engine';
 
 export interface Currency {
   symbol: string;
-  /** Sign for amounts below one unit, or null when nobody pays with less than one. */
+  /** Sign for amounts below one unit, or null to write them as 0.50. */
   minor: string | null;
+  /** The smallest amount people still pay with, in hundredths. */
+  coin: number;
   /** Buy-ins people actually agree on, in the smallest unit. The third is the default. */
   buyIns: number[];
 }
@@ -11,12 +13,12 @@ export interface Currency {
 const whole = (...units: number[]) => units.map((n) => n * 100);
 
 export const CURRENCIES: Record<string, Currency> = {
-  USD: { symbol: '$', minor: '¢', buyIns: whole(5, 10, 20, 40, 50, 100) },
-  EUR: { symbol: '€', minor: 'c', buyIns: whole(5, 10, 20, 40, 50, 100) },
-  GBP: { symbol: '£', minor: 'p', buyIns: whole(5, 10, 20, 40, 50, 100) },
-  INR: { symbol: '₹', minor: null, buyIns: whole(100, 200, 500, 1000, 2000, 5000) },
-  JPY: { symbol: '¥', minor: null, buyIns: whole(500, 1000, 2000, 3000, 5000, 10000) },
-  BRL: { symbol: 'R$', minor: null, buyIns: whole(20, 50, 100, 200, 300, 500) },
+  USD: { symbol: '$', minor: '¢', coin: 1, buyIns: whole(5, 10, 20, 40, 50, 100) },
+  EUR: { symbol: '€', minor: 'c', coin: 1, buyIns: whole(5, 10, 20, 40, 50, 100) },
+  GBP: { symbol: '£', minor: 'p', coin: 1, buyIns: whole(5, 10, 20, 40, 50, 100) },
+  INR: { symbol: '₹', minor: null, coin: 100, buyIns: whole(100, 200, 500, 1000, 2000, 5000) },
+  JPY: { symbol: '¥', minor: null, coin: 100, buyIns: whole(500, 1000, 2000, 3000, 5000, 10000) },
+  BRL: { symbol: 'R$', minor: null, coin: 25, buyIns: whole(20, 50, 100, 200, 300, 500) },
 };
 
 export const MAX_BUY_IN = 10_000_000;

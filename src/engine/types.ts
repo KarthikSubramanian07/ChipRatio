@@ -23,7 +23,7 @@ export interface Setup {
   chips: Chip[];
   /** Small blind the host picked, or null for the recommended one. */
   smallBlind: number | null;
-  /** The smallest amount of money anyone pays with: 1 for dollars, 100 for rupees or yen. */
+  /** The smallest amount of money anyone pays with: 1 for dollars, 25 for reais, 100 for yen. */
   minUnit?: number;
 }
 

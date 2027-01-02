@@ -25,10 +25,6 @@ export function freshState(locale = 'en-US'): State {
   };
 }
 
-export function minUnit(currency: string): number {
-  return CURRENCIES[currency].minor ? 1 : 100;
-}
-
 /** The whole table in a short string: it is the share link and the saved state. */
 export function encode(s: State): string {
   const chips = s.chips.map((c) => `${c.color}-${c.count}${c.mark === null ? '' : `-${c.mark}`}`);
