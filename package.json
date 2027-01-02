@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Poker chip calculator for home games: even stacks, real-money chip values, and blinds for cash games and tournaments. Free forever, no ads, no signup.",
+  "description": "Poker chip calculator for home games: what each player gets, what each color is worth, and the blinds. Cash games and tournaments.",
   "license": "MIT",
   "homepage": "https://chipratio.pages.dev",
   "repository": {
@@ -21,7 +21,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "feel": "tsx scripts/feel-test.ts",
+    "feel": "tsx scripts/feel.ts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "deploy": "npm run build && wrangler pages deploy dist --project-name=chipratio"
   },

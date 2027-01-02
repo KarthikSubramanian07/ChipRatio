@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en" data-theme="felt">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script src="/theme-init.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0b3d24" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131614" media="(prefers-color-scheme: dark)" />
     <title>Contact ChipRatio - Poker Chip Calculator</title>
     <meta
       name="description"
-      content="Contact ChipRatio for bugs, feature ideas, privacy questions, or security reports. Email and GitHub issues."
+      content="How to report a wrong split, a broken page or an idea for ChipRatio."
     />
     <link rel="canonical" href="https://chipratio.pages.dev/contact/" />
     <link
@@ -22,10 +22,10 @@
     <meta property="og:title" content="Contact ChipRatio - Poker Chip Calculator" />
     <meta
       property="og:description"
-      content="Email, GitHub issues, and how to report a bad chip split."
+      content="How to report a wrong split, a broken page or an idea for ChipRatio."
     />
     <meta property="og:url" content="https://chipratio.pages.dev/contact/" />
-    <meta property="og:image" content="https://chipratio.pages.dev/og.svg" />
+    <meta property="og:image" content="https://chipratio.pages.dev/og.jpg" />
     <meta property="og:site_name" content="ChipRatio" />
     <script type="application/ld+json">
       {
@@ -57,77 +57,65 @@
     <a class="skip-link" href="#content">Skip to content</a>
 
     <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="/" aria-label="ChipRatio home">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">Chip<span class="brand-accent">Ratio</span></span>
-        </a>
-        <nav class="header-nav" aria-label="Site">
-          <a href="/about/">About</a>
-          <a href="/contact/" aria-current="page">Contact</a>
-          <a href="/privacy/">Privacy</a>
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#0b6a49" />
+            <circle
+              cx="32"
+              cy="32"
+              r="25"
+              fill="none"
+              stroke="#fbf7e6"
+              stroke-width="10"
+              stroke-dasharray="9.1 17.08"
+              stroke-dashoffset="4.5"
+            />
+            <circle cx="32" cy="32" r="17" fill="#fbf7e6" />
+          </svg>
+          ChipRatio</a
+        >
+        <nav aria-label="Site">
+          <a href="/about/">About</a><a href="/contact/" aria-current="page">Contact</a>
         </nav>
-        <div class="header-actions">
-          <button id="theme-button" class="theme-button" type="button">
-            <span class="visually-hidden">Theme: </span><span id="theme-label">Felt</span>
-          </button>
-        </div>
       </div>
     </header>
 
-    <main id="content" class="wrap prose-page">
-      <p class="prose-kicker">Contact</p>
-      <h1>Contact ChipRatio</h1>
-      <p>
-        Reach the ChipRatio project through the channels below for bugs, feature ideas, licensing
-        questions, or anything that should not live in a public thread.
-      </p>
-      <h2>Private questions</h2>
-      <p>
-        For questions about the live site, privacy, or sensitive details, open a GitHub issue titled
-        "Contact" and say it is private; the maintainer will follow up through a private channel.
-        Say which page or screen you were on, your browser and device if the layout breaks, and the
-        chip set preset or custom color counts if a split looks wrong.
-      </p>
-      <h2>GitHub issues</h2>
-      <p>
-        <a href="https://github.com/KarthikSubramanian07/ChipRatio/issues" rel="noopener"
-          >github.com/KarthikSubramanian07/ChipRatio/issues</a
-        >
-        - best for reproducible bugs and concrete improvements. Use a clear title, numbered steps,
-        what you expected, and what ChipRatio showed. Note player count, buy-in, cash vs tournament,
-        and preset name. Screenshots help.
-      </p>
-      <h2>Optional support</h2>
-      <p>
-        <a href="https://buymeacoffee.com/winnerkarthik" rel="noopener">Buy Me a Coffee</a> is an
-        optional tip jar. It does not unlock features; ChipRatio remains free.
-      </p>
-      <h2>Organization mailing context</h2>
-      <p>
-        ChipRatio is operated from Fremont, CA, United States. There is no public phone line for the
-        project. Email and GitHub issues are the supported contact channels.
-      </p>
-      <h2>Response expectations</h2>
-      <p>
-        ChipRatio is maintained in spare time. Email and issues may wait several days. Security
-        reports get priority. There is no paid support tier and no guaranteed response time.
-      </p>
+    <main id="content" class="wrap">
+      <div class="prose">
+        <h1>Contact</h1>
+        <p>
+          The best place for a bug, a question or an idea is
+          <a href="https://github.com/KarthikSubramanian07/ChipRatio/issues" rel="noopener"
+            >GitHub issues</a
+          >. Issues are public, so leave out anything private.
+        </p>
+        <h2>If a split looks wrong</h2>
+        <p>
+          Press “Send to the group” and paste the message into the issue. Its link opens exactly the
+          table you were looking at, which is usually all it takes to find the problem. Add what you
+          expected to see instead.
+        </p>
+        <h2>If the page looks wrong</h2>
+        <p>
+          Say which phone or computer and which browser you use, and attach a screenshot if you can.
+        </p>
+        <h2>When to expect an answer</h2>
+        <p>
+          ChipRatio is made in spare time in Fremont, California, so an answer can take a few days.
+          Security problems come first. There is no paid support and nothing is held back for people
+          who leave a tip.
+        </p>
+      </div>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <p>Free forever. No ads. No signup.</p>
-        <p class="footer-links">
-          <a href="/about/">About</a>
-          <span aria-hidden="true">·</span>
-          <a href="/contact/">Contact</a>
-          <span aria-hidden="true">·</span>
-          <a href="/privacy/">Privacy</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/KarthikSubramanian07/ChipRatio" rel="noopener">GitHub</a>
-          <span aria-hidden="true">·</span>
-          <span>MIT licensed</span>
+      <div class="wrap">
+        <p>Free and open source. No ads, no signup.</p>
+        <p>
+          <a href="/privacy/">Privacy</a
+          ><a href="https://github.com/KarthikSubramanian07/ChipRatio" rel="noopener">GitHub</a
+          ><a href="https://buymeacoffee.com/winnerkarthik" rel="noopener">Buy me a coffee</a>
         </p>
       </div>
     </footer>

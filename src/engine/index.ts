@@ -1,242 +1,185 @@
-import type { ChipSet, Config, Result, StackChip, Warning } from './types';
-import { clamp } from './math';
-import { DEEP_BB, SHALLOW_BB } from './blinds';
-import { minSmallChips } from './quality';
-import { planCash } from './cash';
-import { planTournament } from './tournament';
-import { colorName, formatAmount, formatCents } from './format';
-import type { Plan } from './plan';
+import { bestDeal, CASH_TASTE, POINT_TASTE, type Deal } from './deal';
+import { tournamentLevels } from './blinds';
+import { cashWorths, pointWorths } from './worths';
+import type { Answer, Chip, Plan, Setup } from './types';
 
-// The one function the UI calls. Everything below it is pure. Give it a chip set and a
-// config, get back a fully assembled Result: the stack, what each chip is worth, the
-// leftovers, the blinds, and every warning worth surfacing, in plain words.
-
-export * from './types';
-export {
-  PALETTE,
-  PRESETS,
-  DEFAULT_SET,
-  cloneSet,
-  colorHex,
-  colorEdge,
-  matchingPresetId,
-} from './presets';
-export { buildSummary } from './summary';
-export { chipFace, colorName, formatAmount, formatCents, formatNumber, plural } from './format';
-export { smallestChipOptions } from './cash';
+export type { Answer, Chip, Game, Level, Pile, Plan, Setup } from './types';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 12;
-/** Fewer chips than this per player is not really a stack. */
-const THIN_STACK_CHIPS = 12;
 
-/** Sensible defaults for a fresh session: five friends, a $20 cash game. */
-export const DEFAULT_CONFIG: Config = {
-  players: 5,
-  game: 'cash',
-  buyInCents: 2000,
-  smallestChipCents: null,
-  startingStack: null,
-  targetStackChips: 30,
-  currency: '$',
-};
+/** Big blinds per stack that give everyone room to play. */
+const COMFORTABLE_DEPTH = 100;
+const DEPTH_RANGE = [20, 400];
+const MAX_COLOURS = 5;
 
-interface CleanDenom {
-  id: string;
-  color: string;
-  value: number;
-  count: number;
+const STACKS = [
+  50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 8000,
+  10000, 15000, 20000, 25000, 30000, 40000, 50000, 100000,
+];
+
+interface Candidate {
+  chips: Chip[];
+  values: number[];
+  deal: Deal;
+  cost: number;
 }
 
-function normalizeSet(set: ChipSet): CleanDenom[] {
-  return set.denominations
-    .filter(
-      (d) =>
-        Number.isFinite(d.value) &&
-        d.value >= 1 &&
-        Number.isFinite(d.count) &&
-        d.count >= 0 &&
-        Math.floor(d.count) === d.count,
-    )
-    .map((d) => ({ id: d.id, color: d.color, value: Math.floor(d.value), count: d.count }))
-    .sort((a, b) => a.value - b.value || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+/** Every choice of colors to play with, and what skipping the others costs. */
+function colorSets(chips: Chip[]): { chips: Chip[]; skipped: number }[] {
+  const out: { chips: Chip[]; skipped: number }[] = [];
+  for (let mask = 1; mask < 1 << chips.length; mask++) {
+    const picked = chips.filter((_, i) => mask & (1 << i));
+    if (picked.length > MAX_COLOURS) continue;
+    const last = chips.indexOf(picked[picked.length - 1]);
+    // leaving out the big end of a case is normal; a hole in the middle looks odd
+    out.push({ chips: picked, skipped: last + 1 - picked.length });
+  }
+  return out;
 }
 
-function emptyResult(config: Config, requested: number | null, warnings: Warning[]): Result {
-  return {
-    ok: false,
-    game: config.game,
-    perPlayer: [],
-    stackValue: 0,
-    requested,
-    autoPicked: false,
-    totalChipsPerPlayer: 0,
-    leftover: [],
-    rebuys: 0,
-    blinds: null,
-    warnings,
-    quality: 0,
-  };
+/** The case as it can be dealt: colors everyone can have one of, smallest value first. */
+function playable(setup: Setup): Chip[] {
+  const chips = setup.chips.filter((c) => c.count >= setup.players);
+  const marked = chips.length > 0 && chips.every((c) => c.mark !== null);
+  if (!marked) return chips.map((c) => ({ ...c, mark: null }));
+  // two colors with the same number are the same chip to the table; keep the bigger pile
+  const byMark = new Map<number, Chip>();
+  for (const c of chips) {
+    const seen = byMark.get(c.mark!);
+    if (!seen || c.count > seen.count) byMark.set(c.mark!, c);
+  }
+  return [...byMark.values()].sort((a, b) => a.mark! - b.mark!);
 }
 
-export function calculate(chipSet: ChipSet, config: Config): Result {
-  const warnings: Warning[] = [];
-  const game = config.game === 'tournament' ? 'tournament' : 'cash';
-  const symbol = config.currency || '$';
-  const amount = (n: number): string => formatAmount(n, game, symbol);
-  const denoms = normalizeSet(chipSet);
+function depthCost(stack: number, smallest: number): number {
+  return Math.abs(Math.log2(stack / (smallest * 2) / COMFORTABLE_DEPTH)) * 6;
+}
 
-  const requested =
-    game === 'cash'
-      ? config.buyInCents !== null && config.buyInCents >= 1
-        ? Math.round(config.buyInCents)
-        : null
-      : config.startingStack !== null && config.startingStack >= 1
-        ? Math.floor(config.startingStack)
-        : null;
-
-  if (denoms.length === 0 || denoms.every((d) => d.count === 0)) {
-    return emptyResult(config, requested, [
-      { code: 'input', message: 'Add the chips in your case to get started.' },
-    ]);
-  }
-
-  const players = clamp(Math.round(config.players) || MIN_PLAYERS, MIN_PLAYERS, MAX_PLAYERS);
-  if (players !== config.players) {
-    warnings.push({
-      code: 'input',
-      message: `Using ${players} players. ChipRatio handles ${MIN_PLAYERS} to ${MAX_PLAYERS}.`,
-    });
-  }
-
-  if (game === 'cash' && requested === null) {
-    return emptyResult(config, null, [
-      { code: 'input', message: 'Enter how much each player buys in for.' },
-    ]);
-  }
-
-  const values = denoms.map((d) => d.value);
-  const counts = denoms.map((d) => d.count);
-  const targetStackChips = config.targetStackChips > 0 ? config.targetStackChips : 30;
-
-  let plan: Plan | null;
-  if (game === 'cash') {
-    const cash = planCash(
-      values,
-      counts,
-      players,
-      requested as number,
-      config.smallestChipCents,
-      targetStackChips,
-    );
-    if (cash?.pinIgnored) {
-      warnings.push({
-        code: 'chip-value-ignored',
-        message: `A ${colorLabelFor(denoms[0].color)} chip can't be worth ${formatCents(config.smallestChipCents as number, symbol)} with these chip values (the others would land on fractions of a cent), so ChipRatio picked the chip values itself.`,
-      });
+function candidates(setup: Setup, chips: Chip[]): Candidate[] {
+  const cash = setup.game === 'cash';
+  const taste = cash ? CASH_TASTE : POINT_TASTE;
+  const out: Candidate[] = [];
+  const best = new Map<number, number>(); // cost of the best exact deal per smallest chip
+  for (const set of colorSets(chips)) {
+    const marks = set.chips.map((c) => c.mark);
+    const caps = set.chips.map((c) => Math.floor(c.count / setup.players));
+    for (const w of cash ? cashWorths(marks, setup.minUnit) : pointWorths(marks)) {
+      const most = w.values.reduce((sum, v, i) => sum + v * caps[i], 0);
+      for (const target of cash ? [setup.buyIn] : STACKS) {
+        if (!cash && (target > most || target % w.values[0] !== 0)) continue;
+        const depth = target / (w.values[0] * 2);
+        if (!cash && (depth < DEPTH_RANGE[0] || depth > DEPTH_RANGE[1])) continue;
+        if (w.values[w.values.length - 1] > target) continue;
+        // a deal never costs less than zero, so this one cannot win
+        const fixed = w.awkward + set.skipped * 2;
+        const record = best.get(w.values[0]) ?? Infinity;
+        if (fixed + depthCost(target, w.values[0]) >= record) continue;
+        const deal = bestDeal(w.values, caps, target, taste);
+        if (!deal || (!cash && deal.stack !== target)) continue;
+        const cost = deal.cost + fixed + depthCost(deal.stack, w.values[0]);
+        if (deal.stack === target) best.set(w.values[0], Math.min(record, cost));
+        out.push({ chips: set.chips, values: w.values, deal, cost });
+      }
     }
-    plan = cash;
-  } else {
-    plan = planTournament(values, counts, players, requested, targetStackChips);
   }
+  return out;
+}
 
-  if (!plan) {
-    return emptyResult(config, requested, [
-      ...warnings,
-      {
-        code: 'not-enough-chips',
-        message: `There aren't enough chips to give ${players} players a stack. Add chips or seat fewer players.`,
-      },
-    ]);
+/** How many more buy-ins the case can hand out, biggest chips first. */
+function countRebuys(worths: number[], left: number[], stack: number): number {
+  const spare = [...left];
+  for (let n = 0; ; n++) {
+    let rest = stack;
+    for (let i = worths.length - 1; i >= 0; i--) {
+      const take = Math.min(spare[i], Math.floor(rest / worths[i]));
+      spare[i] -= take;
+      rest -= take * worths[i];
+    }
+    if (rest > 0) return n;
   }
+}
 
-  // --- Warnings, in the words a host would use ---------------------------------
-  if (requested !== null && plan.adjusted) {
-    const tooRich = requested > plan.capValue;
-    const noun = game === 'cash' ? `${amount(requested)} buy-in` : `${amount(requested)} stack`;
-    warnings.push({
-      code: 'amount-adjusted',
-      message: tooRich
-        ? `Not enough chips for a ${noun} with ${players} players, so this uses ${amount(plan.stackValue)}. Add chips or seat fewer players to go higher.`
-        : `These chips can't split a ${noun} evenly, so this uses ${amount(plan.stackValue)}, the closest even split.`,
-    });
-  }
-
-  const blinds = plan.blinds;
-  const depth = Math.round(blinds.startingBBDepth);
-  if (blinds.startingBBDepth > 0 && blinds.startingBBDepth < SHALLOW_BB) {
-    warnings.push({
-      code: 'short-stack',
-      message:
-        game === 'cash'
-          ? `Stacks start only ${depth} big blinds deep, so expect a lot of all-ins. A bigger buy-in or cheaper chips play better.`
-          : `Stacks start only ${depth} big blinds deep, so expect a lot of all-ins early.`,
-    });
-  } else if (blinds.startingBBDepth > DEEP_BB) {
-    warnings.push({
-      code: 'deep-stack',
-      message: `Stacks start ${depth} big blinds deep. That's a long, slow game. Fine if that's the plan.`,
-    });
-  }
-
-  const totalChips = plan.x.reduce((a, b) => a + b, 0);
-  const wantSmall = minSmallChips(blinds.big, plan.worth[0]);
-  if (totalChips < THIN_STACK_CHIPS) {
-    warnings.push({
-      code: 'thin-stack',
-      message: `Only ${totalChips} chips each. This case is small for ${players} players, so stacks will be thin. Seat fewer players or add chips.`,
-    });
-  } else if (plan.x[0] < wantSmall) {
-    warnings.push({
-      code: 'few-small-chips',
-      message: `Only ${plan.x[0]} ${colorLabelFor(denoms[0].color)} chips each. Paying blinds and making change will be fiddly.`,
-    });
-  }
-
-  // --- Assemble -------------------------------------------------------------------
-  const cents = (i: number): number | null => (game === 'cash' ? plan.worth[i] : null);
-  const perPlayer: StackChip[] = denoms
-    .map((d, i) => ({
-      denomId: d.id,
-      color: d.color,
-      value: d.value,
-      count: plan.x[i],
-      cents: cents(i),
-    }))
-    .filter((p) => p.count > 0);
-
-  const leftCounts = denoms.map((d, i) => d.count - players * plan.x[i]);
-  const leftover: StackChip[] = denoms
-    .map((d, i) => ({
-      denomId: d.id,
-      color: d.color,
-      value: d.value,
-      count: leftCounts[i],
-      cents: cents(i),
-    }))
-    .filter((p) => p.count > 0);
-
-  let rebuys = Infinity;
-  plan.x.forEach((c, i) => {
-    if (c > 0) rebuys = Math.min(rebuys, Math.floor(leftCounts[i] / c));
-  });
-
+function toPlan(setup: Setup, c: Candidate): Plan {
+  const piles = c.chips.map((chip, i) => ({
+    color: chip.color,
+    mark: chip.mark,
+    worth: c.values[i],
+    each: c.deal.counts[i],
+    left: chip.count - c.deal.counts[i] * setup.players,
+  }));
+  const used = new Set(piles.map((p) => p.color));
+  const tournament =
+    setup.game === 'tournament'
+      ? tournamentLevels(piles, c.deal.stack * setup.players, setup.hours)
+      : null;
   return {
-    ok: true,
-    game,
-    perPlayer,
-    stackValue: plan.stackValue,
-    requested,
-    autoPicked: requested === null,
-    totalChipsPerPlayer: totalChips,
-    leftover,
-    rebuys: Number.isFinite(rebuys) ? rebuys : 0,
-    blinds,
-    warnings,
-    quality: plan.quality,
+    piles,
+    unused: setup.chips.filter((chip) => chip.count > 0 && !used.has(chip.color)),
+    stack: c.deal.stack,
+    chipsEach: piles.reduce((n, p) => n + p.each, 0),
+    small: piles[0].worth,
+    big: piles[0].worth * 2,
+    rebuys: tournament
+      ? 0
+      : countRebuys(
+          piles.map((p) => p.worth),
+          piles.map((p) => p.left),
+          c.deal.stack,
+        ),
+    levels: tournament?.levels ?? [],
+    minutesPerLevel: tournament?.minutes ?? 0,
   };
 }
 
-function colorLabelFor(color: string): string {
-  return colorName(color).toLowerCase();
+function bestPerBlind(all: Candidate[]): Candidate[] {
+  const best = new Map<number, Candidate>();
+  for (const c of all) {
+    const seen = best.get(c.values[0]);
+    if (!seen || c.cost < seen.cost) best.set(c.values[0], c);
+  }
+  return [...best.values()];
+}
+
+/** The split for this table, or null when the case has too few chips to deal at all. */
+export function solve(setup: Setup): Answer | null {
+  const all = candidates(setup, playable(setup));
+  if (all.length === 0) return null;
+
+  const cash = setup.game === 'cash';
+  const exact = all.filter((c) => !cash || c.deal.stack === setup.buyIn);
+  if (exact.length === 0) {
+    const miss = (c: Candidate) => Math.abs(c.deal.stack - setup.buyIn);
+    const closest = all.reduce((a, b) =>
+      miss(b) < miss(a) || (miss(b) === miss(a) && b.cost < a.cost) ? b : a,
+    );
+    const plan = toPlan(setup, closest);
+    return { plan, choices: [plan], exact: false, maxPlayers: largestTable(setup) };
+  }
+
+  const ranked = bestPerBlind(exact).sort((a, b) => a.cost - b.cost);
+  const offered = ranked
+    .filter((c, i) => {
+      const depth = c.deal.stack / (c.values[0] * 2);
+      return i === 0 || (cash && depth >= DEPTH_RANGE[0] && depth <= DEPTH_RANGE[1]);
+    })
+    .slice(0, 3);
+  const choices = offered.sort((a, b) => a.values[0] - b.values[0]).map((c) => toPlan(setup, c));
+  const picked = choices.find((p) => p.small === setup.smallBlind);
+  return {
+    plan: picked ?? choices.find((p) => p.small === ranked[0].values[0])!,
+    choices,
+    exact: true,
+    maxPlayers: null,
+  };
+}
+
+function largestTable(setup: Setup): number | null {
+  for (let players = setup.players - 1; players >= MIN_PLAYERS; players--) {
+    const smaller = { ...setup, players };
+    if (candidates(smaller, playable(smaller)).some((c) => c.deal.stack === setup.buyIn)) {
+      return players;
+    }
+  }
+  return null;
 }

@@ -1,103 +1,44 @@
-import type { Blinds, BlindLevel } from './types';
-import { SMALL_BLIND_LADDER, isNiceCents } from './nice';
+import type { Level, Pile } from './types';
 
-// Blinds.
-//
-// Two rules decide everything. First, a blind has to be postable with chips that exist, so
-// every level is a whole multiple of the smallest chip. Second, it has to be a level people
-// actually play: 5/10, 25/50, 100/200. Never 14/27. So ChipRatio picks from a ladder of real
-// blind levels rather than doing arithmetic on the buy-in and rounding whatever falls out.
+const SMALL_BLINDS = [
+  1, 2, 3, 5, 10, 15, 25, 50, 75, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000,
+  4000, 5000, 6000, 8000, 10000, 15000, 20000, 30000, 40000, 50000, 60000, 80000, 100000,
+];
+const LEVEL_MINUTES = [5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 45, 60];
 
-/** The standard opening depth for a home game, in big blinds. */
-export const TARGET_START_BB = 100;
-/** Below this many big blinds a stack plays uncomfortably short. */
-export const SHALLOW_BB = 40;
-/** Above this it plays deep and slow (fine, but worth saying). */
-export const DEEP_BB = 160;
+/** A table is down to its last hand or two once the big blind is this share of all chips. */
+const FINISH_SHARE = 1 / 15;
+/** Levels listed beyond the expected finish, in case the night runs long. */
+const SPARE_LEVELS = 2;
 
-/** How many levels the tournament schedule prints. */
-const SCHEDULE_LEVELS = 8;
-/** Minimum jump between printed levels, so a schedule does not crawl. */
-const LEVEL_STEP = 1.4;
+/** Blind levels for a tournament, and how long each lasts to finish in about `hours`. */
+export function tournamentLevels(
+  piles: Pick<Pile, 'color' | 'worth'>[],
+  chipsInPlay: number,
+  hours: number,
+): { levels: Level[]; minutes: number } {
+  const unit = piles[0].worth;
+  const ladder = SMALL_BLINDS.filter((b) => b >= unit && b % unit === 0);
+  // odd sets (a smallest chip of 20, say) fall off the usual ladder: double instead
+  if (ladder[0] !== unit) {
+    ladder.splice(0, ladder.length, ...Array.from({ length: 16 }, (_, i) => unit * 2 ** i));
+  }
+  let finish = ladder.findIndex((b) => b * 2 >= chipsInPlay * FINISH_SHARE);
+  if (finish < 0) finish = ladder.length - 1;
+  const smalls = ladder.slice(0, finish + 1 + SPARE_LEVELS);
 
-/**
- * Blind levels this box can actually post: ladder rungs that are whole multiples of the
- * smallest chip. In a cash game the rungs must also be real money amounts (10¢/20¢, never
- * 3¢/6¢), because the "value" of a chip there is its price in cents.
- */
-export function blindLadder(smallestValue: number, cash: boolean): number[] {
-  const unit = smallestValue > 0 ? Math.round(smallestValue) : 1;
-  const rungs = SMALL_BLIND_LADDER.filter(
-    (sb) => sb % unit === 0 && (!cash || (isNiceCents(sb) && isNiceCents(2 * sb))),
+  const ideal = (hours * 60) / (finish + 1);
+  const minutes = LEVEL_MINUTES.reduce((a, b) =>
+    Math.abs(b - ideal) < Math.abs(a - ideal) ? b : a,
   );
-  // A hand-entered oddity (a smallest chip worth 7) has no familiar rungs at all. Fall back
-  // to plain multiples of that chip so the blinds stay postable, which matters more.
-  return rungs.length > 0 ? rungs : [1, 2, 3, 5, 10, 20, 25, 50, 100].map((m) => m * unit);
-}
 
-/**
- * The rung that starts the game closest to 100 big blinds deep. Cheap enough to call inside
- * the solver's loop, which is why it takes plain numbers rather than a Blinds object.
- */
-export function chooseBlinds(
-  stackValue: number,
-  smallestValue: number,
-  cash = false,
-): { small: number; big: number } {
-  const ladder = blindLadder(smallestValue, cash);
-  if (stackValue <= 0) return { small: ladder[0], big: 2 * ladder[0] };
-
-  let best = { small: ladder[0], big: 2 * ladder[0], depth: Infinity, err: Infinity };
-  for (const small of ladder) {
-    const big = 2 * small;
-    const depth = stackValue / big;
-    const err = Math.abs(depth - TARGET_START_BB);
-    // Closest to the target depth; on a tie, prefer the deeper (smaller) blind.
-    if (err < best.err || (err === best.err && depth > best.depth)) {
-      best = { small, big, depth, err };
-    }
+  const levels: Level[] = smalls.map((small) => ({ small, big: small * 2, retire: [] }));
+  for (let i = 0; i + 2 < piles.length; i++) {
+    const next = piles[i + 1].worth;
+    // the first level from which no blind needs this chip
+    let at = levels.length;
+    while (at > 0 && levels[at - 1].small % next === 0) at--;
+    if (at > 0 && at < levels.length) levels[at].retire.push(piles[i].color);
   }
-  return { small: best.small, big: best.big };
-}
-
-/** An escalating schedule: the next rungs up the same ladder, each a real jump from the last. */
-function buildSchedule(small: number, smallestValue: number): BlindLevel[] {
-  const ladder = blindLadder(smallestValue, false);
-  const levels: BlindLevel[] = [{ level: 1, small, big: 2 * small }];
-  let current = small;
-
-  for (const sb of ladder) {
-    if (levels.length >= SCHEDULE_LEVELS) break;
-    if (sb < current * LEVEL_STEP) continue;
-    levels.push({ level: levels.length + 1, small: sb, big: 2 * sb });
-    current = sb;
-  }
-
-  // A tiny ladder can run out before eight levels. Keep doubling so the schedule still ends
-  // somewhere playable rather than stopping two levels in.
-  while (levels.length < SCHEDULE_LEVELS) {
-    current *= 2;
-    levels.push({ level: levels.length + 1, small: current, big: 2 * current });
-  }
-
-  return levels;
-}
-
-export interface BlindOptions {
-  /** Cash games hold their blinds still and price them in cents. */
-  cash: boolean;
-}
-
-export function deriveBlinds(
-  stackValue: number,
-  smallestValue: number,
-  opts: BlindOptions,
-): Blinds {
-  const { small, big } = chooseBlinds(stackValue, smallestValue, opts.cash);
-  return {
-    small,
-    big,
-    startingBBDepth: big > 0 ? stackValue / big : 0,
-    schedule: opts.cash ? [] : buildSchedule(small, smallestValue),
-  };
+  return { levels, minutes };
 }

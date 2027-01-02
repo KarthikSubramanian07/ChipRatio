@@ -51,8 +51,8 @@ describe('agent-facing content', () => {
 
   it('puts the brand and product phrase in the homepage title and H1', () => {
     const html = read('index.html');
-    expect(html).toMatch(/<title>[^<]*ChipRatio Chip Calculator/i);
-    expect(html).toMatch(/<h1>[^<]*ChipRatio chip calculator/i);
+    expect(html).toMatch(/<title>Poker Chip Calculator[^<]*ChipRatio/);
+    expect(html).toMatch(/<h1[^>]*>\s*Poker chip calculator/);
   });
 
   it('provides homepage Markdown and a Markdown 404 body over 20 characters', () => {
