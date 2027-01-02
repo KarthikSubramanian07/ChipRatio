@@ -1,5 +1,5 @@
 import './styles/main.css';
-import { loadState } from './state';
+import { carriesTable, loadState } from './state';
 import { mountApp } from './ui/app';
 import { find } from './ui/dom';
 
@@ -8,4 +8,6 @@ const start = () => mountApp(root, loadState(location.hash, navigator.language))
 
 start();
 // someone pasted another shared table into this tab
-addEventListener('hashchange', start);
+addEventListener('hashchange', () => {
+  if (carriesTable(location.hash)) start();
+});

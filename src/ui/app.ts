@@ -3,7 +3,7 @@ import { presetFor } from '../cases';
 import { groupMessage } from '../message';
 import { amount, money } from '../money';
 import { PAINTS } from '../palette';
-import { encode, minUnit, saveState, type State } from '../state';
+import { carriesTable, encode, minUnit, saveState, type State } from '../state';
 import { chipThickness, dot, pileSvg } from './chips';
 import { openClock } from './clockView';
 import { h, hours, people } from './dom';
@@ -22,6 +22,10 @@ export function mountApp(root: HTMLElement, initial: State): void {
   const change = (patch: Partial<State>): void => {
     state = { ...state, ...patch };
     saveState(state);
+    // the link in the address bar is out of date now, and a reload would bring it back
+    if (carriesTable(location.hash)) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     update();
   };
 

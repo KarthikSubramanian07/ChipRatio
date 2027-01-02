@@ -77,6 +77,11 @@ export function decode(text: string, base: State): State {
   };
 }
 
+/** True for a shared table, false for a plain jump such as the skip link's. */
+export function carriesTable(hash: string): boolean {
+  return new URLSearchParams(hash.slice(1)).has('g');
+}
+
 /** A shared link wins over what this browser remembers. */
 export function loadState(hash: string, locale: string): State {
   const fresh = freshState(locale);
@@ -87,7 +92,7 @@ export function loadState(hash: string, locale: string): State {
     // storage is blocked: start fresh
   }
   const own = saved ? decode(saved, fresh) : fresh;
-  return hash.length > 1 ? decode(hash.slice(1), own) : own;
+  return carriesTable(hash) ? decode(hash.slice(1), own) : own;
 }
 
 export function saveState(s: State): void {
