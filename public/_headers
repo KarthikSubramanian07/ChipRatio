@@ -1,11 +1,15 @@
-# Cloudflare Pages headers. Hashed build assets are immutable; HTML and metadata are not.
+# Cloudflare Pages headers. Hashed build assets and fonts are immutable. Everything else keeps
+# the Pages default (max-age=0, must-revalidate): rules that match the same path are joined,
+# so repeating that default under /* would cancel "immutable".
 /assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
 # Applied to every path, not just / and /index.html, so any future page (a 404, a
 # second route) is covered too instead of shipping with no CSP by default.
 /*
-  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=(), interest-cohort=()

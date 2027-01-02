@@ -1,22 +1,19 @@
 # About ChipRatio
 
-ChipRatio is a free poker chip calculator built for the moment before a home game starts: the case is open, people are sitting down, and someone has to decide how many of each color everyone gets and what each chip is worth.
+Every home game starts with someone opening the case and asking how many of each color everybody gets, and what a red is worth. ChipRatio answers both before the cards are shuffled.
 
-Most tools answer with raw division. Twenty dollars across seventy-one chips is twenty-eight cents a chip - technically correct and useless when you need to make change. ChipRatio solves the host’s real problem: identical stacks, prices that are real money, and blinds that match a table people already know.
+Say who is playing, for how much, and what is in your case. You get one stack to copy for every player, a price for each color, the blinds, and how many more buy-ins are left in the case. For a tournament it also plans the blind levels to fit your evening and runs the clock.
 
-## What it does
+## How it picks
 
-You enter the chips in your case, how many players are at the table, and the buy-in. For a cash game, ChipRatio prices each color in cents and dollars that make sense, deals every player the same stack, and sets blinds on a familiar ladder. For a tournament, it builds a round starting stack the case can actually support and a blind structure that climbs cleanly. It also shows what stays in the box for rebuys and gives you a short summary for a group chat.
+Every price is one people already use: 5¢, 25¢, $1, never 28¢. Each chip is worth a whole number of the one below it, so there is always change. Among the stacks that add up exactly, ChipRatio takes the one that is quickest to count out and has enough small chips for the blinds.
 
-## How the project is run
+## What it leaves out
 
-ChipRatio is an independent, MIT-licensed open-source project. The calculator runs entirely in your browser: no accounts, no backend that stores chip sets, no ad network. Source code lives on GitHub. Hosting is a static site on Cloudflare Pages. The product goal is narrow on purpose - divide a chip case fairly.
+It does not track pots, debts or winnings, and no money goes through it. It is a calculator for a box of chips.
 
-## What it is not
+## Open source
 
-ChipRatio does not track pots, winnings, or real-money transfers. It does not offer odds, hand histories, or multi-table tournament administration.
+The code is MIT licensed and lives on [GitHub](https://github.com/KarthikSubramanian07/ChipRatio). It is free, and if it saved your night you can [buy me a coffee](https://buymeacoffee.com/winnerkarthik).
 
-- Home: https://chipratio.pages.dev/
-- Contact: https://chipratio.pages.dev/contact/
-- Privacy: https://chipratio.pages.dev/privacy/
-- Source: https://github.com/KarthikSubramanian07/ChipRatio
+More: [calculator](https://chipratio.pages.dev/), [about](https://chipratio.pages.dev/about/), [contact](https://chipratio.pages.dev/contact/), [privacy](https://chipratio.pages.dev/privacy/)

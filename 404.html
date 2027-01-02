@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="felt">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script src="/theme-init.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0b3d24" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131614" media="(prefers-color-scheme: dark)" />
     <title>Page not found - ChipRatio</title>
     <meta
       name="description"
@@ -18,55 +18,56 @@
     <a class="skip-link" href="#content">Skip to content</a>
 
     <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="/" aria-label="ChipRatio home">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">Chip<span class="brand-accent">Ratio</span></span>
-        </a>
-        <nav class="header-nav" aria-label="Site">
-          <a href="/about/">About</a>
-          <a href="/contact/">Contact</a>
-          <a href="/privacy/">Privacy</a>
-        </nav>
-        <div class="header-actions">
-          <button id="theme-button" class="theme-button" type="button">
-            <span class="visually-hidden">Theme: </span><span id="theme-label">Felt</span>
-          </button>
-        </div>
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#0b6a49" />
+            <circle
+              cx="32"
+              cy="32"
+              r="25"
+              fill="none"
+              stroke="#fbf7e6"
+              stroke-width="10"
+              stroke-dasharray="9.1 17.08"
+              stroke-dashoffset="4.5"
+            />
+            <circle cx="32" cy="32" r="17" fill="#fbf7e6" />
+          </svg>
+          ChipRatio</a
+        >
+        <nav aria-label="Site"><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
       </div>
     </header>
 
-    <main id="content" class="wrap prose-page">
-      <p class="prose-kicker">Error 404</p>
-      <h1>Page not found</h1>
-      <p>
-        This path does not exist on ChipRatio. The poker chip calculator and the trust pages live at
-        the links below.
-      </p>
-      <ul class="prose-list">
-        <li><a href="/">Home - ChipRatio chip calculator</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/contact/">Contact</a></li>
-        <li><a href="/privacy/">Privacy</a></li>
-        <li><a href="/llms.txt">llms.txt</a> - agent index</li>
-        <li><a href="/sitemap.xml">Sitemap</a></li>
-      </ul>
-      <p class="prose-cta">
-        <a class="btn-link" href="/">Back to the calculator</a>
-      </p>
+    <main id="content" class="wrap">
+      <div class="prose">
+        <h1>Page not found</h1>
+        <p>
+          This path does not exist on ChipRatio. The poker chip calculator and the trust pages live
+          at the links below.
+        </p>
+        <ul>
+          <li><a href="/">Home - ChipRatio chip calculator</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/llms.txt">llms.txt</a> - agent index</li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+        <p>
+          <a href="/">Back to the calculator</a>
+        </p>
+      </div>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <p>Free forever. No ads. No signup.</p>
-        <p class="footer-links">
-          <a href="/about/">About</a>
-          <span aria-hidden="true">·</span>
-          <a href="/contact/">Contact</a>
-          <span aria-hidden="true">·</span>
-          <a href="/privacy/">Privacy</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/KarthikSubramanian07/ChipRatio" rel="noopener">GitHub</a>
+      <div class="wrap">
+        <p>Free and open source. No ads, no signup.</p>
+        <p>
+          <a href="/privacy/">Privacy</a
+          ><a href="https://github.com/KarthikSubramanian07/ChipRatio" rel="noopener">GitHub</a
+          ><a href="https://buymeacoffee.com/winnerkarthik" rel="noopener">Buy me a coffee</a>
         </p>
       </div>
     </footer>

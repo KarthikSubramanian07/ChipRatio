@@ -1,23 +1,17 @@
-# Contact ChipRatio
+# Contact
 
-ChipRatio is a small open-source project. If something looks wrong with a split, a blind ladder, or a chip set the engine refuses to price, send a written report with the chip counts, player count, buy-in, and game type (cash or tournament).
+The best place for a bug, a question or an idea is [GitHub issues](https://github.com/KarthikSubramanian07/ChipRatio/issues). Issues are public, so leave out anything private.
 
-## Private questions
+## If a split looks wrong
 
-Open a GitHub issue titled "Contact" and say it is private, for security notes about the static site or anything you would rather not discuss in public. The maintainer will follow up through a private channel.
+Press “Send to the group” and paste the message into the issue. Its link opens exactly the table you were looking at, which is usually all it takes to find the problem. Add what you expected to see instead.
 
-## GitHub issues
+## If the page looks wrong
 
-https://github.com/KarthikSubramanian07/ChipRatio/issues - bugs, edge-case chip sets, documentation fixes, and pull requests.
+Say which phone or computer and which browser you use, and attach a screenshot if you can.
 
-## Support the project
+## When to expect an answer
 
-Optional tips: https://buymeacoffee.com/winnerkarthik - tips never unlock features.
+ChipRatio is made in spare time in Fremont, California, so an answer can take a few days. Security problems come first. There is no paid support and nothing is held back for people who leave a tip.
 
-## Mailing address
-
-ChipRatio is a digital product. Correspondence for the project can be directed to Fremont, California, United States. There is no retail storefront. Product questions are answered by email or GitHub, not by postal mail.
-
-- Home: https://chipratio.pages.dev/
-- About: https://chipratio.pages.dev/about/
-- Privacy: https://chipratio.pages.dev/privacy/
+More: [calculator](https://chipratio.pages.dev/), [about](https://chipratio.pages.dev/about/), [contact](https://chipratio.pages.dev/contact/), [privacy](https://chipratio.pages.dev/privacy/)

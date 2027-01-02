@@ -1,22 +1,19 @@
 <!doctype html>
-<html lang="en" data-theme="felt">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Runs before the stylesheet loads to avoid a flash of the wrong theme. See the file. -->
-    <script src="/theme-init.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="mask-icon" href="/favicon.svg" color="#0b6b3a" />
-    <meta name="theme-color" content="#0b3d24" />
+    <link rel="mask-icon" href="/favicon.svg" color="#0b6a49" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131614" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="/fonts/besley.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
 
-    <title>ChipRatio Chip Calculator - Poker Chip Calculator for Home Games</title>
+    <title>Poker Chip Calculator for Home Games | ChipRatio</title>
     <meta
       name="description"
-      content="ChipRatio is a poker chip calculator for home games. Enter your chips, players, and buy-in. Get even stacks, chip values in real money (10¢, 50¢, $5, never 28¢), and blinds. Cash games and tournaments. Free forever, no ads, no signup."
-    />
-    <meta
-      name="keywords"
-      content="ChipRatio, ChipRatio chip calculator, poker chip calculator, poker chip distribution calculator, how many poker chips per player, poker chip values for a $20 buy-in, cash game chip values, home poker tournament chips, poker blind structure calculator"
+      content="How many chips does everyone get, and what is each color worth? Say who is playing and for how much. ChipRatio shows each stack and the blinds, for cash games and tournaments. Free, no signup."
     />
     <link rel="canonical" href="https://chipratio.pages.dev/" />
     <link rel="alternate" type="text/markdown" href="https://chipratio.pages.dev/index.md" />
@@ -24,27 +21,21 @@
     <meta name="robots" content="index, follow" />
 
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="ChipRatio Chip Calculator - Poker Chip Calculator for Home Games"
-    />
+    <meta property="og:title" content="Poker Chip Calculator for Home Games | ChipRatio" />
     <meta
       property="og:description"
-      content="ChipRatio chip calculator: enter your chips, players, and buy-in. Get even stacks, chip values that make sense, and blinds. Free forever, no ads, no signup."
+      content="How many chips does everyone get, and what is each color worth? Say who is playing and for how much. ChipRatio shows each stack and the blinds, for cash games and tournaments. Free, no signup."
     />
     <meta property="og:url" content="https://chipratio.pages.dev/" />
-    <meta property="og:image" content="https://chipratio.pages.dev/og.svg" />
+    <meta property="og:image" content="https://chipratio.pages.dev/og.jpg" />
     <meta property="og:site_name" content="ChipRatio" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="ChipRatio Chip Calculator - Poker Chip Calculator for Home Games"
-    />
+    <meta name="twitter:title" content="Poker Chip Calculator for Home Games | ChipRatio" />
     <meta
       name="twitter:description"
-      content="Even stacks, chip values that make sense, and blinds for your home game. Free forever."
+      content="See what each player gets, what each chip is worth, and the blinds."
     />
-    <meta name="twitter:image" content="https://chipratio.pages.dev/og.svg" />
+    <meta name="twitter:image" content="https://chipratio.pages.dev/og.jpg" />
 
     <script type="application/ld+json">
       {
@@ -104,7 +95,7 @@
             "name": "How many poker chips should each player get?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Around 30 chips per player works for most home games: plenty of the smallest chip for blinds, fewer of each bigger one. ChipRatio builds that from the chips you own, in counts you can deal in fives."
+              "text": "About 25 to 40 in a cash game and about 20 to 30 in a tournament. Most of them should be the two smallest values, because those are what people bet with."
             }
           },
           {
@@ -112,15 +103,31 @@
             "name": "What should each chip be worth in a $20 cash game?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "With a five-color set (white 5, red 10, blue 25, green 50, black 100), make white 10 cents, red 20 cents, blue 50 cents, green $1 and black $2, and give each player 15 white and 5 of every other color. Blinds are 10 cents and 20 cents, so everyone starts 100 big blinds deep. ChipRatio works this out for any buy-in and any set."
+              "text": "With 500 plain chips and six players: white 10¢, red 50¢, blue $1, green $5. Give everyone 20 white, 10 red, 3 blue and 2 green, and play 10¢/20¢ blinds."
             }
           },
           {
             "@type": "Question",
-            "name": "Is ChipRatio free?",
+            "name": "What if someone runs out of chips?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. ChipRatio is free forever. No ads, no signup, no paywall. It runs entirely in your browser."
+              "text": "In a cash game they can buy in again with the chips left in the case. ChipRatio tells you how many more buy-ins are left. In a tournament they are out, unless you agreed on rebuys first."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "My chips have numbers on them. Do I have to use them?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, but it helps. Tap the case, switch on “My chips have numbers on them”, and ChipRatio keeps to those numbers where it can. If a chip has to count as something else, it says so."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does anything I enter leave my phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not unless you share it. There is no account and no server behind the calculator. Your table is remembered in your own browser."
             }
           }
         ]
@@ -128,165 +135,130 @@
     </script>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="clay-side">
+          <stop offset="0" stop-color="#000" stop-opacity=".38" />
+          <stop offset=".16" stop-color="#000" stop-opacity=".08" />
+          <stop offset=".34" stop-color="#fff" stop-opacity=".3" />
+          <stop offset=".55" stop-color="#fff" stop-opacity="0" />
+          <stop offset=".85" stop-color="#000" stop-opacity=".2" />
+          <stop offset="1" stop-color="#000" stop-opacity=".45" />
+        </linearGradient>
+        <linearGradient id="clay-face" x1="0" y1="0" x2=".6" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".38" />
+          <stop offset=".55" stop-color="#fff" stop-opacity=".05" />
+          <stop offset="1" stop-color="#000" stop-opacity=".12" />
+        </linearGradient>
+      </defs>
+    </svg>
     <a class="skip-link" href="#calculator">Skip to the calculator</a>
-
     <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="/" aria-label="ChipRatio home">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">Chip<span class="brand-accent">Ratio</span></span>
-        </a>
-        <nav class="header-nav" aria-label="Site">
-          <a href="/about/">About</a>
-          <a href="/contact/">Contact</a>
-          <a href="/privacy/">Privacy</a>
-        </nav>
-        <div class="header-actions">
-          <span class="free-badge" title="No ads, no signup, no paywall">Free forever</span>
-          <button id="theme-button" class="theme-button" type="button">
-            <span class="visually-hidden">Theme: </span><span id="theme-label">Felt</span>
-          </button>
-        </div>
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#0b6a49" />
+            <circle
+              cx="32"
+              cy="32"
+              r="25"
+              fill="none"
+              stroke="#fbf7e6"
+              stroke-width="10"
+              stroke-dasharray="9.1 17.08"
+              stroke-dashoffset="4.5"
+            />
+            <circle cx="32" cy="32" r="17" fill="#fbf7e6" />
+          </svg>
+          ChipRatio</a
+        >
+        <nav aria-label="Site"><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
       </div>
     </header>
-
     <main class="wrap">
-      <section class="hero">
-        <h1>ChipRatio chip calculator for home poker games</h1>
-        <div class="hero-side">
-          <p class="hero-sub">
-            Pick your game, players, and buy-in. Get even stacks, chip values that make sense, and
-            the blinds - free forever.
+      <h1 class="eyebrow">Poker chip calculator for home games</h1>
+      <div id="calculator" tabindex="-1"></div>
+      <noscript
+        ><p class="note">
+          The calculator runs in your browser and needs JavaScript switched on.
+        </p></noscript
+      >
+      <section class="words" aria-label="How to use it">
+        <div>
+          <h2>Tap the green words</h2>
+          <p>
+            Say how many are playing, for how much, and what’s in your case. The stacks change as
+            you go, and your table is remembered for next time.
+          </p>
+        </div>
+        <div>
+          <h2>Cash game or tournament?</h2>
+          <p>
+            In a cash game chips are money: leave when you like and swap them back. In a tournament
+            chips are points: everyone starts equal, and the last one holding chips wins.
+          </p>
+        </div>
+        <div>
+          <h2>What are blinds?</h2>
+          <p>
+            Two small bets that two players must make before each hand, so there is always something
+            to win. Smaller blinds make a slower, friendlier night.
           </p>
         </div>
       </section>
-
-      <!-- The calculator mounts here. It is fully client side and needs JavaScript. -->
-      <div id="calculator" tabindex="-1"></div>
-      <noscript>
-        <p class="noscript-note">
-          ChipRatio runs in your browser and needs JavaScript switched on. The math is a few
-          kilobytes and never leaves your device.
-        </p>
-      </noscript>
-
-      <!-- Static, crawlable content. Real answers, not filler. -->
-      <section class="explain" aria-label="How ChipRatio works">
-        <div class="explain-grid">
-          <article class="explain-card">
-            <p class="explain-kicker">The two games</p>
-            <h2 id="how-heading">Cash game or tournament?</h2>
+      <section class="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Questions hosts ask</h2>
+        <div>
+          <details>
+            <summary>How many poker chips should each player get?</summary>
             <p>
-              In a <strong>cash game</strong> chips are money. Everyone buys in for the same amount,
-              and each color has a price: white 10¢, red 20¢, and so on. You can cash out any time,
-              and the blinds never change.
+              About 25 to 40 in a cash game and about 20 to 30 in a tournament. Most of them should
+              be the two smallest values, because those are what people bet with.
             </p>
+          </details>
+          <details>
+            <summary>What should each chip be worth in a $20 cash game?</summary>
             <p>
-              In a <strong>tournament</strong> chips are just points. Everyone pays in once, starts
-              with the same stack, the blinds go up on a timer, and play ends when one player has
-              every chip.
+              With 500 plain chips and six players: white 10¢, red 50¢, blue $1, green $5. Give
+              everyone 20 white, 10 red, 3 blue and 2 green, and play 10¢/20¢ blinds.
             </p>
-          </article>
-
-          <article class="explain-card">
-            <p class="explain-kicker">No weird numbers</p>
-            <h2>Why the numbers are always round</h2>
+          </details>
+          <details>
+            <summary>What if someone runs out of chips?</summary>
             <p>
-              Dividing a $20 buy-in by a pile of chips gives answers like 28¢ a chip, which nobody
-              can make change with. ChipRatio only considers chip prices that are real money (5¢,
-              10¢, 25¢, 50¢, $1, $5 ...) and keeps the ratios printed on your chips.
+              In a cash game they can buy in again with the chips left in the case. ChipRatio tells
+              you how many more buy-ins are left. In a tournament they are out, unless you agreed on
+              rebuys first.
             </p>
+          </details>
+          <details>
+            <summary>My chips have numbers on them. Do I have to use them?</summary>
             <p>
-              Counts come out in numbers you can count from a rack, tournament stacks land on 500 or
-              1,000 rather than 1,096, and blinds follow the familiar 5/10, 10/20, 25/50 ladder.
+              No, but it helps. Tap the case, switch on “My chips have numbers on them”, and
+              ChipRatio keeps to those numbers where it can. If a chip has to count as something
+              else, it says so.
             </p>
-          </article>
-
-          <article class="explain-card">
-            <p class="explain-kicker">The math</p>
-            <h2>How it splits your chips</h2>
+          </details>
+          <details>
+            <summary>Does anything I enter leave my phone?</summary>
             <p>
-              Every player gets an identical stack, so for each color the most anyone can receive is
-              the number in the case divided by the player count.
+              Not unless you share it. There is no account and no server behind the calculator. Your
+              table is remembered in your own browser.
             </p>
-            <p>
-              Inside that limit ChipRatio checks every stack that adds up to your buy-in and keeps
-              the best one: plenty of the smallest chip for blinds, fewer of each bigger one, and
-              around 30 chips in total. It also tells you what stays in the case and how many rebuys
-              that covers.
-            </p>
-          </article>
+          </details>
         </div>
-
-        <section class="faq" aria-labelledby="faq-heading">
-          <h2 id="faq-heading">Questions people actually ask</h2>
-          <div class="faq-grid">
-            <details>
-              <summary>How many chips should each player start with?</summary>
-              <p>
-                About 30 is the sweet spot for a home game: enough to bet in small steps, not so
-                many that stacks topple. Want bigger or smaller stacks? Change it under More
-                options.
-              </p>
-            </details>
-            <details>
-              <summary>What if my chips cannot make my buy-in exactly?</summary>
-              <p>
-                ChipRatio tries every sensible chip price first, so this is rare. When a case really
-                cannot do it (too few chips for too many players), it uses the closest round amount
-                it can deal evenly and tells you why.
-              </p>
-            </details>
-            <details>
-              <summary>My chips have no numbers printed on them. What do I enter?</summary>
-              <p>
-                Use the default five-color convention: white 5, red 10, blue 25, green 50, black
-                100. For a cash game the printed numbers only set the ratio between colors,
-                ChipRatio picks the real prices.
-              </p>
-            </details>
-            <details>
-              <summary>Do you store my chip set or track me?</summary>
-              <p>
-                No accounts, no servers, no analytics for sale. Your last set is saved in your own
-                browser so it is there next game night.
-              </p>
-            </details>
-            <details>
-              <summary>Is this a gambling app?</summary>
-              <p>
-                No. ChipRatio divides a chip case. It does not track pots, winnings, or hold any
-                money.
-              </p>
-            </details>
-          </div>
-        </section>
       </section>
     </main>
-
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <p>Free forever. No ads. No signup.</p>
-        <p class="footer-links">
-          <a href="/about/">About</a>
-          <span aria-hidden="true">·</span>
-          <a href="/contact/">Contact</a>
-          <span aria-hidden="true">·</span>
-          <a href="/privacy/">Privacy</a>
-          <span aria-hidden="true">·</span>
-          <a href="/llms.txt">llms.txt</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/KarthikSubramanian07/ChipRatio" rel="noopener"
-            >Source on GitHub</a
-          >
-          <span aria-hidden="true">·</span>
-          <span>MIT licensed</span>
-          <span aria-hidden="true">·</span>
-          <a href="https://buymeacoffee.com/winnerkarthik" rel="noopener">Buy me a coffee</a>
+      <div class="wrap">
+        <p>Free and open source. No ads, no signup.</p>
+        <p>
+          <a href="/privacy/">Privacy</a
+          ><a href="https://github.com/KarthikSubramanian07/ChipRatio" rel="noopener">GitHub</a
+          ><a href="https://buymeacoffee.com/winnerkarthik" rel="noopener">Buy me a coffee</a>
         </p>
       </div>
     </footer>
-
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
